@@ -3,8 +3,6 @@ from prompts import system_prompt
 from google.genai import types
 
 
-MAX_CHAR_READ = 10000
-
 # prompt config
 config = types.GenerateContentConfig(
     tools=[available_functions],
