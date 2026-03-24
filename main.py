@@ -4,6 +4,7 @@ from google.genai import types, Client
 import argparse
 
 from config import config
+from call_function import call_function
 
 
 load_dotenv()
@@ -37,14 +38,24 @@ def main():
             print(f'User prompt: {prompt}')
             print(f'Prompt tokens: {response.usage_metadata.prompt_token_count}')
             print(f'Response tokens: {response.usage_metadata.candidates_token_count}')
+            function_call_results = []
             if response.function_calls:
                 for function_call in response.function_calls:
                     print(f"Calling function: {function_call.name}({function_call.args})")
+                    function_call_result = call_function(function_call, True)
+                    if not function_call_result.parts[0].function_response:
+                        raise Exception('Error: No function call response item returned')
+                    print(f"-> {function_call_result.parts[0].function_response.response}")
+                    function_call_results.append(function_call_result.parts[0])
             print(f'Response:\n {response.text}')
         else:
             if response.function_calls:
                 for function_call in response.function_calls:
                     print(f"Calling function: {function_call.name}({function_call.args})")
+                    function_call_result = call_function(function_call)
+                    if not function_call_result.parts[0].function_response:
+                        raise Exception('Error: No function call response item returned')
+                    function_call_results.append(function_call_result.parts[0])
             else:
                 print(f'Response:\n {response.text}')
     else:
